@@ -1,6 +1,6 @@
 import { deletePlanner, writeNewPlanner } from "@/lib/planner/repository"
 import { createPlannerConverter, NewPlannerData, Planner } from "@/lib/planner/type"
-import { db } from "@/lib/shared/firebase-config";
+import { auth, db } from "@/lib/shared/firebase-config";
 import { collection, getDocs, query, where } from "firebase/firestore"
 
 const reference = collection(db, import.meta.env.VITE_FIRESTORE_PLANNER_DB)
@@ -42,9 +42,7 @@ export async function createTestPlanner(userId: string): Promise<Planner> {
 
 // Deletes all test planners that have been created in the test lifecycle.
 export async function deleteTestPlanners(): Promise<void> {
-    testPlanners.forEach(async (item) => {
-        await deletePlanner({
-            id: item
-        })
-    })
+    for (const item of testPlanners) {
+        await deletePlanner({ id: item });
+    }
 }
