@@ -42,9 +42,7 @@ export async function createTestPlanner(userId: string): Promise<Planner> {
 
 // Deletes all test planners that have been created in the test lifecycle.
 export async function deleteTestPlanners(): Promise<void> {
-    testPlanners.forEach(async (item) => {
-        await deletePlanner({
-            id: item
-        })
-    })
+    for (const item of testPlanners) {
+        await deletePlanner({ id: item });
+    }
 }

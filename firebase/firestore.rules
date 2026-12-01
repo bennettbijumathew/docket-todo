@@ -8,7 +8,10 @@ service cloud.firestore {
     // The 'users' field is a map that holds a key of user id and a value of boolean that represents
     // the visibility of the planner to the user. This checks if the user id is in the users map.
     function isPlannerVisibleToUser() {
-        return request.auth.uid in resource.data.users; 
+        return (
+            resource.data.users is map &&
+            resource.data.users.keys().hasAny([request.auth.uid])
+        );
     }
 
     function isPlannerWriteValid(data) {
@@ -30,15 +33,35 @@ service cloud.firestore {
 
     match /databases/{database}/documents {
         match /planners/{plannerId} { 
-            allow read: if isUserAuthenticated() == true && isPlannerVisibleToUser() == true;
-            allow write: if isUserAuthenticated() == true && isPlannerWriteValid(request.resource.data);
-            allow delete: if isUserAuthenticated() == true;
+            allow read: if (
+                isUserAuthenticated() == true && 
+                isPlannerVisibleToUser() == true
+            );
+            allow create: if ( 
+                isUserAuthenticated() == true && 
+                isPlannerWriteValid(request.resource.data) == true 
+            );
+            allow update: if (
+                isUserAuthenticated() == true && 
+                isPlannerVisibleToUser() == true && 
+                isPlannerWriteValid(request.resource.data) == true 
+            );
+            allow delete: if ( 
+                isUserAuthenticated() == true
+            );
         }
 
         match /tasks/{taskId} {
-            allow read: if isUserAuthenticated() == true;
-            allow write: if isUserAuthenticated() == true && isTaskWriteValid(request.resource.data) == true;
-            allow delete: if isUserAuthenticated() == true;
+            allow read: if ( 
+                isUserAuthenticated() == true
+            );
+            allow write: if (
+                isUserAuthenticated() == true &&
+                isTaskWriteValid(request.resource.data) == true
+            );
+            allow delete: if (
+                isUserAuthenticated() == true
+            );
         }
     }
 }

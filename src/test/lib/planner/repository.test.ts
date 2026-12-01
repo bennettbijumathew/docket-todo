@@ -8,12 +8,16 @@ import { testUserA } from '@/test/utils/test-users';
 import { db } from "@/lib/shared/firebase-config"
 import { User } from 'firebase/auth';
 
+
 describe("Planner - Repository", () => {    
     let testUser: User;  
     let readPlannerQuery: Query
+    let skipCleanup: boolean = false;
 
     // This function runs before the test cases have begun.
     beforeEach(async () => {
+        skipCleanup = false;
+
         const loggedInUser = await logInWithEmail({
             email: testUserA.email,
             password: testUserA.password,
@@ -35,8 +39,11 @@ describe("Planner - Repository", () => {
 
     // This function runs after all test cases are complete.
     afterEach(async () => {
+        if (skipCleanup == true) {
+            deleteTestPlanners();
+        } 
+        
         logOut();
-        deleteTestPlanners()
     })
 
 
@@ -128,6 +135,8 @@ describe("Planner - Repository", () => {
     })
 
     test('Deleting a planner from the list of planners', async () => {
+        skipCleanup = true;
+        
         // Creates a new test planner.
         const testPlanner = await createTestPlanner(testUser.uid);
 
