@@ -1,6 +1,6 @@
 import { deletePlanner, writeNewPlanner } from "@/lib/planner/repository"
 import { createPlannerConverter, NewPlannerData, Planner } from "@/lib/planner/type"
-import { auth, db } from "@/lib/shared/firebase-config";
+import { db } from "@/lib/shared/firebase-config";
 import { collection, getDocs, query, where } from "firebase/firestore"
 
 const reference = collection(db, import.meta.env.VITE_FIRESTORE_PLANNER_DB)
