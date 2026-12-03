@@ -2,8 +2,9 @@ import { User } from "firebase/auth";
 import { AuthStatus } from "@/lib/auth/type";
 
 export class AuthStore {
+    // Starts as "loading" until Firebase has restored (or ruled out) a persisted session.
+    #authStatus: AuthStatus = $state("loading");
     public error: string = $state("");
-    #authStatus: AuthStatus = $state("unauthenticated");
     #user: User | null = $state(null); 
 
     get status() {
