@@ -47,7 +47,8 @@ export const authErrorMessages: Record<AuthErrorType, string> = {
     "verification/account-not-verified": "Your account is not verified, a link will be sent to your email",
 }
 
-export type AuthStatus = 
+export type AuthStatus =
+    | "loading"
     | "error"
     | "unauthenticated" 
     | "authenticated" 

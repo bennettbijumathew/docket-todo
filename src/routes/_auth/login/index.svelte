@@ -5,18 +5,24 @@
     import { authentication } from "@/lib/auth/store.svelte";
     import { sidebar, SIDEBAR_KEY } from "@/components/ui/layout/sidebar/util.svelte";
     import { getPlatform } from "@/lib/shared/platform";
-    import { app } from "@/lib/app/main.svelte";
 
     // Inputs for logging into the website, changes in the input changes the values.
     let email: string = $state("");
     let password: string = $state("");
 
+    // True while a log in request is in progress, used to show feedback on the button.
+    let isSubmitting: boolean = $state(false);
+
     // This function logs in the account using the controller, and if successful, will navigate to a page
     async function handleLogIn() {
-        const logInResult = await signInWithEmail({ 
-            email: email, 
-            password: password 
+        if (isSubmitting) return;
+
+        isSubmitting = true;
+        const logInResult = await signInWithEmail({
+            email: email,
+            password: password
         })
+        isSubmitting = false;
 
         if (logInResult === true && authentication.status === "authenticated") {
             navigate("/task", { 
@@ -125,7 +131,7 @@
             ">
                 <button 
                     class="
-                        {app.loading == true ? "animate-pulse" : ""}
+                        {isSubmitting ? "animate-pulse" : ""}
                         min-w-26 flex justify-between items-center gap-x-2 p-2 bg-background-100 hover:bg-background-200 shadow-md rounded-lg cursor-pointer
                     "
                     type="submit"

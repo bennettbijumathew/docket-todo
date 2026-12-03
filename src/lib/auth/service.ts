@@ -4,7 +4,6 @@ import { authentication } from "@/lib/auth/store.svelte.ts";
 import { AuthError } from "@/lib/auth/type.ts";
 import { isEmailValid, isPasswordValid, isUsernameValid } from "@/lib/shared/input-validation.ts";
 import { toast } from "svelte-sonner";
-import { app } from "@/lib/app/main.svelte.ts";
 
 
 // This functions returns a listener that calls function based on the user's authentication status.
@@ -17,8 +16,6 @@ type listenAuthArgs = {
 export function listenForAuth({authenticatedFn, unauthenticatedFn}: listenAuthArgs) {
     // The listenAuth function tracks the current user using Firebase's listener. 
     return listenAuth((user) => {
-        app.loading = false
-
         if (user != null && user.emailVerified == true) {
             authentication.status = "authenticated";
             authentication.user = user;
@@ -44,8 +41,6 @@ type emailSignInArgs = {
 export async function signInWithEmail({email, password}: emailSignInArgs): Promise<boolean> {
     // This sets the user interface to an unready and loading state without an error.
     authentication.error = ""; 
-    app.loading = true
-
     try {
         // This logs the account using the repository, the auth listener updates. 
         const user = await logInWithEmail({
@@ -89,10 +84,6 @@ export async function signInWithEmail({email, password}: emailSignInArgs): Promi
 
         // Since an error was encountered, the account creation has failed. 
         return false;
-    }
-    finally {
-        // Once user is logged in or not able to get in, the loading state is removed.
-        app.loading = false
     }
 }
 

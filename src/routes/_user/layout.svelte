@@ -4,13 +4,12 @@
 	import { type Snippet } from 'svelte';  
     import { Toaster } from 'svelte-sonner'
     import { ArrowRight, House, LoaderCircle } from '@lucide/svelte';
-    import { app } from '@/lib/app/main.svelte';
     import { getPlatform } from '@/lib/shared/platform';
 
 	let { children }: { children: Snippet } = $props();
 </script>
 
-{#if app.loading == false}
+{#if authentication.status !== "loading"}
     {#if authentication.status === "authenticated"}
         <main class="
             flex h-full min-h-0 *:inset-shadow-b-md
